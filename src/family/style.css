@@ -1,0 +1,283 @@
+.family-view {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 3rem);
+  color: #26332f;
+}
+.family-view h1,
+.family-view h2,
+.family-view h3 {
+  font-family:
+    "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  color: #173d35;
+  line-height: 1.3;
+}
+.family-view h1 {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  margin: 0.45em 0 0.65em;
+}
+.family-view h2 {
+  font-size: 1.65rem;
+}
+.family-toolbar,
+.family-actions,
+.family-tags,
+.family-check {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.family-toolbar {
+  padding: 1.25rem 0;
+}
+.family-view input:not([type="checkbox"]),
+.family-view select,
+.family-view textarea {
+  font: inherit;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.58rem 0.75rem;
+  border: 1px solid #9caa9e;
+  border-radius: 0.4rem;
+  background: white;
+  color: #26332f;
+}
+.family-view button,
+.family-view summary,
+.family-tags a,
+.family-actions a,
+.family-results a {
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  font: inherit;
+  color: #173d35;
+  display: inline-flex;
+  align-items: center;
+}
+.family-view summary {
+  display: list-item;
+}
+.family-view details {
+  margin: 0.55rem 0;
+  border-bottom: 1px solid #d8dcd2;
+}
+.family-view button,
+.family-tags a,
+.family-actions a {
+  background: #fff;
+  border: 1px solid #bcc8bd;
+  border-radius: 0.4rem;
+}
+.family-view button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.family-view :focus-visible {
+  outline: 3px solid #81661e;
+  outline-offset: 3px;
+}
+.family-view label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 550;
+}
+.family-view .family-check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.family-grid,
+.family-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+}
+.family-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  max-width: 55rem;
+}
+.family-form button {
+  justify-self: start;
+}
+.family-form fieldset {
+  border: 1px solid #d4d8cd;
+  border-radius: 0.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.family-form textarea {
+  min-height: 6rem;
+}
+.member-list,
+.family-outline {
+  padding: 0;
+  list-style: none;
+  margin: 1rem 0;
+}
+.member-list li,
+.family-outline li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #d5dbd4;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.member-list small,
+.family-outline span,
+.tree-person small {
+  display: block;
+  font-size: 0.875rem;
+}
+.member-list a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.1rem;
+}
+.family-preview {
+  border: 1px solid #bcc8bd;
+  background: white;
+  padding: 1rem 1.25rem;
+  border-radius: 0.65rem;
+  margin: 1rem 0;
+}
+.tree-canvas {
+  height: clamp(22rem, 62vh, 44rem);
+  position: relative;
+  background: #f7f7ef;
+  border: 1px solid #c8cebf;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+.tree-canvas .fullscreen {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+}
+.tree-canvas .react-flow__controls button {
+  padding: 6px;
+  min-height: 30px;
+}
+.tree-person {
+  display: grid;
+  align-content: center;
+  height: 80px;
+  width: 200px;
+  box-sizing: border-box;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #bbc6ba;
+  border-left: 4px solid #b79a62;
+  border-radius: 0.45rem;
+  color: #173d35;
+  background: white;
+  box-shadow: 0 2px 8px #173d350b;
+  line-height: 1.35;
+}
+.tree-person b,
+.tree-person small {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tree-person small {
+  font-size: 0.78rem;
+}
+.tree-union {
+  border-radius: 1rem;
+  width: 165px;
+  height: 52px;
+  text-align: center;
+  background: #e8efe9;
+}
+.tree-selected {
+  outline: 3px solid #527561;
+}
+.tree-dim {
+  opacity: 0.45;
+}
+.family-tags {
+  margin: 0.7rem 0;
+}
+.family-results {
+  background: #fff;
+  border-radius: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.family-profile header,
+.member-profile header {
+  padding: 1rem 0;
+}
+.member-profile header img {
+  width: 7rem;
+  height: 8.5rem;
+  object-fit: cover;
+  float: right;
+  border-radius: 5px;
+}
+.member-profile section {
+  padding: 0.35rem 0;
+}
+.member-profile.memorial header {
+  border-bottom: 1px solid #b8b6aa;
+}
+.family-facts dt {
+  font-size: 0.85rem;
+  color: #52675b;
+}
+.family-facts dd {
+  margin: 0;
+}
+.family-bio {
+  white-space: pre-line;
+  line-height: 1.7;
+}
+.family-photos {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.family-photos figure {
+  margin: 0;
+}
+.family-photos img {
+  width: 100%;
+  max-height: 15rem;
+  object-fit: contain;
+}
+.family-view iframe {
+  width: 100%;
+  min-height: 26rem;
+}
+.family-view .family-empty {
+  padding: 2rem 1rem;
+  border: 1px dashed #a5b19f;
+  border-radius: 0.5rem;
+}
+.member-profile header:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+@media (max-width: 640px) {
+  .family-view {
+    padding: 1rem;
+  }
+  .family-toolbar label {
+    width: 100%;
+  }
+  .tree-canvas .react-flow__minimap {
+    display: none;
+  }
+}

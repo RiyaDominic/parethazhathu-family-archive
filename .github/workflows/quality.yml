@@ -1,0 +1,74 @@
+name: Archive quality checks
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - name: Type-check Edge Functions
+        working-directory: supabase/functions
+        run: deno check --frozen */index.ts */*_test.ts
+      - name: Run Edge Function unit tests
+        working-directory: supabase/functions
+        run: deno test --frozen --allow-env --allow-read=upload-validate/codec .
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+      - name: Start disposable backend with signups disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'SITE_URL=http://127.0.0.1:5173' > supabase/functions/.env
+          supabase start
+          supabase db reset
+          supabase db lint --level error --fail-on error
+          for suite in supabase/tests/*.sql; do
+            psql -XAtq -v ON_ERROR_STOP=1 -d postgresql://postgres:postgres@127.0.0.1:54322/postgres -f "$suite" | tee "$RUNNER_TEMP/archive-sql-results"
+            if grep -Eq '^not ok([[:space:]]|$)' "$RUNNER_TEMP/archive-sql-results"; then exit 1; fi
+          done
+      - name: Exercise reminder worker against local PostgreSQL
+        env:
+          ARCHIVE_HTTP_TEST_DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: deno test --config supabase/tests/http/deno.json --allow-env --allow-net=127.0.0.1 --allow-read supabase/tests/http/mail_flow_test.ts
+      - name: Configure ephemeral test keys
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          test -n "$SERVICE_ROLE_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          echo "VITE_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "E2E_LOCAL_SERVICE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+      - name: Build using disposable backend public configuration
+        run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Dependency audit
+        run: npm audit --audit-level=high --omit=dev
+      - name: Secret scanning
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Keep diagnostic traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-synthetic-only-browser-results
+          path: test-results/
+          retention-days: 3

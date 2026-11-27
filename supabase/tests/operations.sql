@@ -1,0 +1,81 @@
+-- Run only in a disposable test database. All fixture writes roll back.
+begin;
+do $tests$
+declare owner_uid uuid:=gen_random_uuid(); admin_uid uuid:=gen_random_uuid(); reader_uid uuid:=gen_random_uuid();
+  owner_m uuid:=gen_random_uuid(); admin_m uuid:=gen_random_uuid(); reader_m uuid:=gen_random_uuid(); joined_uid uuid:=gen_random_uuid();
+  extra_m uuid:=gen_random_uuid(); inv jsonb; queued int; claim jsonb; req uuid; original_count int;
+  mail text:=gen_random_uuid()::text||'@example.invalid'; denied boolean;
+begin
+  insert into auth.users(id,email,email_confirmed_at) values(owner_uid,'owner-'||mail,now()),(admin_uid,'admin-'||mail,now()),(reader_uid,'reader-'||mail,now()),(joined_uid,mail,now());
+  insert into public.family_members(id) values(owner_m),(admin_m),(reader_m),(extra_m);
+  insert into public.profiles(id,member_id,status) values(owner_uid,owner_m,'ACTIVE'),(admin_uid,admin_m,'ACTIVE'),(reader_uid,reader_m,'ACTIVE');
+  insert into public.user_roles(user_id,role) values(owner_uid,'SUPER_ADMIN'),(admin_uid,'FAMILY_ADMIN'),(reader_uid,'FAMILY_MEMBER');
+  perform set_config('request.jwt.claim.sub',reader_uid::text,true);
+  if has_function_privilege('authenticated','public.manage_invitation(uuid,text,text,uuid,text,uuid,text)','EXECUTE') then raise exception 'Token minting exposed'; end if;
+  denied:=false;
+  begin perform public.manage_invitation(auth.uid(),'send',mail,extra_m,'FAMILY_MEMBER',null,repeat('a',64)); exception when raise_exception then denied:=true; end;
+  if not denied then raise exception 'member sent invitation'; end if;
+  perform set_config('request.jwt.claim.sub',admin_uid::text,true);
+  denied:=false;
+  begin perform public.manage_invitation(auth.uid(),'send',mail,extra_m,'SUPER_ADMIN',null,repeat('a',64)); exception when raise_exception then denied:=true; end;
+  if not denied then raise exception 'family admin escalated invitation'; end if;
+  for i in 1..10 loop
+    if not public.take_invitation_attempt(admin_uid) then raise exception 'quota unexpectedly rejected'; end if;
+  end loop;
+  if public.take_invitation_attempt(admin_uid) then raise exception 'quota limit ignored'; end if;
+  inv:=public.manage_invitation(auth.uid(),'send',mail,extra_m,'FAMILY_MEMBER',null,repeat('a',64));
+  denied:=false;
+  begin perform public.manage_invitation(auth.uid(),'send',mail,extra_m,'FAMILY_MEMBER',null,repeat('b',64)); exception when unique_violation then denied:=true; end;
+  if not denied then raise exception 'duplicate invitation'; end if;
+  perform public.manage_invitation(auth.uid(),'revoke',null,null,null,(inv->>'id')::uuid,repeat('d',64));
+  denied:=false;
+  begin perform public.consume_invitation(joined_uid,repeat('a',64)); exception when no_data_found then denied:=true; end;
+  if not denied then raise exception 'revoked link usable'; end if;
+  inv:=public.manage_invitation(auth.uid(),'send',mail,extra_m,'FAMILY_MEMBER',null,repeat('b',64));
+  perform public.manage_invitation(auth.uid(),'resend',null,null,null,(inv->>'id')::uuid,repeat('c',64));
+  perform set_config('request.jwt.claim.sub','',true);
+  denied:=false;
+  begin perform public.consume_invitation(joined_uid,repeat('b',64)); exception when no_data_found then denied:=true; end;
+  if not denied then raise exception 'old token usable'; end if;
+  update public.profiles set status='SUSPENDED' where id=admin_uid;
+  denied:=false;
+  begin perform public.consume_invitation(joined_uid,repeat('c',64)); exception when raise_exception then denied:=true; end;
+  if not denied then raise exception 'suspended issuer activated account'; end if;
+  update public.profiles set status='ACTIVE' where id=admin_uid;
+  perform public.consume_invitation(joined_uid,repeat('c',64));
+  if not exists(select 1 from public.profiles where id=joined_uid and member_id=extra_m and status='ACTIVE') then raise exception 'link failed'; end if;
+  denied:=false;
+  begin perform public.consume_invitation(joined_uid,repeat('c',64)); exception when no_data_found then denied:=true; end;
+  if not denied then raise exception 'replayed token'; end if;
+  update public.profiles set status='SUSPENDED' where id=joined_uid;
+  update public.family_settings set hide_living_birth_dates=false;
+  update public.family_members set status='LIVING',birth_date=((now() at time zone 'Asia/Kolkata')::date-interval '40 years')::date,birth_date_precision='EXACT' where id=owner_m;
+  queued:=public.queue_daily_reminders();
+  if queued<3 then raise exception 'missing reminders: %',queued; end if;
+  if public.queue_daily_reminders()<>0 then raise exception 'duplicate notification'; end if;
+  if exists(select 1 from public.notifications where user_id=joined_uid) then raise exception 'suspended received reminder'; end if;
+  select count(*) into original_count from public.notification_deliveries;
+  claim:=public.claim_delivery();
+  if claim is null then raise exception 'missing claim'; end if;
+  if public.lock_mail_payload((claim->>'id')::uuid,(claim->>'lease')::uuid,jsonb_build_object('to',jsonb_build_array(claim->>'to'),'subject','Original'))->>'subject' is distinct from 'Original' then raise exception 'payload not frozen'; end if;
+  perform public.finish_delivery((claim->>'id')::uuid,(claim->>'lease')::uuid,null);
+  if not exists(select 1 from public.notification_deliveries where id=(claim->>'id')::uuid and status='FAILED' and attempts=1 and next_retry_at>now()) then raise exception 'retry failed'; end if;
+  update public.notification_deliveries set next_retry_at=now()-interval '1 day' where id=(claim->>'id')::uuid;
+  claim:=public.claim_delivery();
+  if public.lock_mail_payload((claim->>'id')::uuid,(claim->>'lease')::uuid,jsonb_build_object('to',jsonb_build_array(claim->>'to'),'subject','Changed'))->>'subject' is distinct from 'Original' then raise exception 'retry payload changed'; end if;
+  perform public.record_delivery_feedback('test-provider-id','email.bounced');
+  perform public.finish_delivery((claim->>'id')::uuid,(claim->>'lease')::uuid,'test-provider-id');
+  if not exists(select 1 from public.notification_deliveries where id=(claim->>'id')::uuid and attempts=2 and status='BOUNCED') then raise exception 'feedback lost'; end if;
+  if original_count<>(select count(*) from public.notification_deliveries) then raise exception 'duplicate delivery'; end if;
+  insert into public.update_requests(user_id,member_id,field,proposed_value) values(reader_uid,reader_m,'nickname','"Reviewed"'::jsonb) returning id into req;
+  perform set_config('request.jwt.claim.sub',admin_uid::text,true);
+  perform public.review_correction(req,'APPROVED',null,null);
+  if not exists(select 1 from public.family_members where id=reader_m and nickname='Reviewed')
+    or not exists(select 1 from public.notifications where user_id=reader_uid and event_type='CORRECTION') then raise exception 'correction not applied'; end if;
+  if archive_jobs.kolkata_day('2027-01-01 18:29:59+00')<>'2027-01-01'::date
+    or archive_jobs.kolkata_day('2027-01-01 18:30:00+00')<>'2027-01-02'::date then raise exception 'Kolkata midnight boundary'; end if;
+  if not archive_jobs.matches_date('2000-02-29','2025-02-28','FEB28') or archive_jobs.matches_date('2000-02-29','2024-02-28','FEB28')
+    or not archive_jobs.matches_date('2000-02-29','2025-03-01','MAR01') then raise exception 'leap rules'; end if;
+end;
+$tests$;
+rollback;
