@@ -8,6 +8,8 @@ import { edgesFor, findPeople, read } from "./data";
 import { nameOf, type Person } from "./model";
 import { parseBatch, exportGedcom, type Batch } from "./exchange";
 import { useNavigate } from "react-router-dom";
+import { Avatar } from "./Avatar";
+import { PhotoField } from "./PhotoField";
 export function useWords() {
   const { i18n } = useTranslation();
   const ml = i18n.language.startsWith("ml");
@@ -163,6 +165,16 @@ function DateField({
     </fieldset>
   );
 }
+const nameFields = ["first_name", "middle_name", "last_name", "name_ml"],
+  faithFields = ["baptismal_name", "house_name", "parish", "nickname"],
+  storyFields = [
+    "occupation_en",
+    "occupation_ml",
+    "biography_en",
+    "biography_ml",
+    "notes_en",
+    "notes_ml",
+  ];
 export function MemberForm({
   person,
   onSaved,
@@ -175,13 +187,66 @@ export function MemberForm({
     w = useWriter(),
     nav = useNavigate(),
     [first, setFirst] = useState(String(values.first_name || "")),
-    [status, setStatus] = useState(String(values.status || "HISTORICAL"));
+    [status, setStatus] = useState(String(values.status || "HISTORICAL")),
+    [photo, setPhoto] = useState<File | null>(null),
+    [savedId, setSavedId] = useState<string | null>(null),
+    [photoFailed, setPhotoFailed] = useState(false);
   const dup = useQuery({
     queryKey: ["family", "duplicates", first],
     queryFn: () => findPeople(first, 5),
-    enabled: first.trim().length >= 2,
+    enabled: first.trim().length >= 2 && !person,
   });
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  const label = (k: string) => {
+    const f = fields.find((x) => x[0] === k)!;
+    return t(f[1], f[2]);
+  };
+  const textField = (k: (typeof fields)[number][0]) => (
+    <label key={k}>
+      {label(k)}
+      {k.includes("biography") || k.includes("notes") ? (
+        <textarea
+          name={k}
+          defaultValue={String(values[k] || "")}
+          maxLength={20000}
+          rows={4}
+        />
+      ) : (
+        <input
+          name={k}
+          defaultValue={String(values[k] || "")}
+          onChange={
+            k === "first_name" ? (e) => setFirst(e.target.value) : undefined
+          }
+          maxLength={500}
+        />
+      )}
+    </label>
+  );
+  async function attachPhoto(id: string, file: File, title: string) {
+    const body = new FormData();
+    body.set("file", file);
+    body.set(
+      "meta",
+      JSON.stringify({
+        table: "member_photos",
+        member_id: id,
+        title_en: title,
+        title_ml: title,
+        caption_en: "",
+        caption_ml: "",
+        category: "Portrait",
+        visibility: "ALL_MEMBERS",
+      }),
+    );
+    const up = await db.functions.invoke("upload-validate", { body });
+    if (up.error || !up.data?.id) throw up.error || new Error("Upload failed");
+    const set = await db
+      .from("family_members")
+      .update({ profile_photo_id: String(up.data.id) })
+      .eq("id", id);
+    if (set.error) throw set.error;
+  }
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget),
       out: MemberInput = {};
@@ -207,93 +272,156 @@ export function MemberForm({
             ? value + "-01"
             : value.padStart(4, "0") + "-01-01";
     }
+    const title =
+      [out.first_name, out.middle_name, out.last_name]
+        .filter(Boolean)
+        .join(" ") ||
+      out.name_ml ||
+      "";
+    setPhotoFailed(false);
     w.mutate(async () => {
-      const q = person
-        ? db.from("family_members").update(out).eq("id", person.id)
+      // After a first save the record exists, so a retry must update it rather than insert a duplicate.
+      const existing = person?.id || savedId;
+      const q = existing
+        ? db.from("family_members").update(out).eq("id", existing)
         : db.from("family_members").insert(out);
       const r = await read<{ id: string }>(q.select("id").single());
       if (!r) throw Error("Missing");
+      setSavedId(r.id);
+      if (photo) {
+        try {
+          await attachPhoto(r.id, photo, String(title));
+          setPhoto(null);
+        } catch {
+          setPhotoFailed(true);
+          return;
+        }
+      }
       (onSaved || ((id: string) => nav("/members/" + id)))(r.id);
     });
   }
+  const sameName = dup.data?.filter((p) => p.id !== values.id) || [];
   return (
-    <form className="family-form" onSubmit={submit}>
-      <div className="family-grid">
-        {fields.map(([k, en, m]) => (
-          <label key={k}>
-            {t(en, m)}
-            {k.includes("biography") || k.includes("notes") ? (
-              <textarea
-                name={k}
-                defaultValue={String(values[k] || "")}
-                maxLength={20000}
+    <form className="family-form member-form" onSubmit={submit}>
+      <section className="form-card">
+        <h3>{t("Photograph", "ചിത്രം")}</h3>
+        <PhotoField
+          name={first || String(values.name_ml || "")}
+          onChange={setPhoto}
+          current={
+            person?.profile_photo_id ? (
+              <Avatar
+                photoId={person.profile_photo_id}
+                name={first}
+                size={112}
               />
-            ) : (
-              <input
-                name={k}
-                defaultValue={String(values[k] || "")}
-                onChange={
-                  k === "first_name"
-                    ? (e) => setFirst(e.target.value)
-                    : undefined
-                }
-                maxLength={500}
-              />
+            ) : undefined
+          }
+        />
+      </section>
+      <section className="form-card">
+        <h3>{t("Name", "പേര്")}</h3>
+        <div className="family-grid">
+          {nameFields.map((k) => textField(k as never))}
+        </div>
+        {sameName.length > 0 && (
+          <aside className="dup-note">
+            {t(
+              "Someone with a similar name is already in the archive. Please check before adding:",
+              "സമാനമായ പേരുള്ള ഒരാൾ ഇതിനകം ഉണ്ട്. ചേർക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക:",
             )}
-          </label>
-        ))}
-      </div>
-      {dup.data?.filter((p) => p.id !== values.id).length ? (
-        <aside>
-          {t("Review possible existing records", "സമാന രേഖകൾ പരിശോധിക്കുക")}
-          <ul>
-            {dup.data
-              .filter((p) => p.id !== values.id)
-              .map((p) => (
+            <ul>
+              {sameName.map((p) => (
                 <li key={p.id}>
                   <a href={"/members/" + p.id} target="_blank" rel="noreferrer">
                     {nameOf(p, ml)}
                   </a>
                 </li>
               ))}
-          </ul>
-        </aside>
-      ) : null}
-      <div className="family-grid">
+            </ul>
+          </aside>
+        )}
+      </section>
+      <section className="form-card">
+        <h3>{t("Family and parish", "കുടുംബവും ഇടവകയും")}</h3>
+        <p className="form-hint">
+          {t(
+            "Baptismal name, house name (vittuperu) and parish help relatives recognise each other.",
+            "മാമ്മോദീസാപ്പേര്, വീട്ടുപേര്, ഇടവക എന്നിവ ബന്ധുക്കളെ തിരിച്ചറിയാൻ സഹായിക്കും.",
+          )}
+        </p>
+        <div className="family-grid">
+          {faithFields.map((k) => textField(k as never))}
+        </div>
+      </section>
+      <section className="form-card">
+        <h3>{t("Life", "ജീവിതം")}</h3>
+        <div className="family-grid">
+          <label>
+            {t("Record status", "രേഖയുടെ നില")}
+            <select
+              name="status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              {statuses.map(([v, en, m]) => (
+                <option value={v} key={v}>
+                  {t(en, m)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Gender", "ലിംഗഭേദം")}
+            <select
+              name="gender"
+              defaultValue={String(values.gender || "UNKNOWN")}
+            >
+              {[
+                ["UNKNOWN", "Unknown", "അജ്ഞാതം"],
+                ["FEMALE", "Female", "സ്ത്രീ"],
+                ["MALE", "Male", "പുരുഷൻ"],
+                ["OTHER", "Other", "മറ്റുള്ളവ"],
+              ].map(([v, en, m]) => (
+                <option value={v} key={v}>
+                  {t(en, m)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="family-grid">
+          <DateField
+            name="birth"
+            label={t("Birth date", "ജനനത്തീയതി")}
+            values={values}
+          />
+          {status !== "LIVING" && (
+            <DateField
+              name="death"
+              label={t("Date of passing", "മരണത്തീയതി")}
+              values={values}
+            />
+          )}
+        </div>
+      </section>
+      <details className="form-card">
+        <summary>
+          {t(
+            "Story, work and notes (optional)",
+            "ജീവചരിത്രം, തൊഴിൽ, കുറിപ്പുകൾ (ഐച്ഛികം)",
+          )}
+        </summary>
+        <div className="family-grid">
+          {storyFields.map((k) => textField(k as never))}
+        </div>
+      </details>
+      <details className="form-card">
+        <summary>
+          {t("Privacy and tree settings", "സ്വകാര്യതയും വൃക്ഷ ക്രമീകരണങ്ങളും")}
+        </summary>
         <label>
-          {t("Record status", "രേഖയുടെ നില")}
-          <select
-            name="status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            {statuses.map(([v, en, m]) => (
-              <option value={v} key={v}>
-                {t(en, m)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("Gender", "ലിംഗഭേദം")}
-          <select
-            name="gender"
-            defaultValue={String(values.gender || "UNKNOWN")}
-          >
-            {[
-              ["UNKNOWN", "Unknown", "അജ്ഞാതം"],
-              ["FEMALE", "Female", "സ്ത്രീ"],
-              ["MALE", "Male", "പുരുഷൻ"],
-              ["OTHER", "Other", "മറ്റുള്ളവ"],
-            ].map(([v, en, m]) => (
-              <option value={v} key={v}>
-                {t(en, m)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("Visibility", "ആർക്കു കാണാം")}
+          {t("Who can see this person", "ആർക്കു കാണാം")}
           <select
             name="visibility"
             defaultValue={String(values.visibility || "ALL_MEMBERS")}
@@ -306,51 +434,56 @@ export function MemberForm({
             </option>
           </select>
         </label>
-      </div>
-      <div className="family-grid">
-        <DateField
-          name="birth"
-          label={t("Birth date", "ജനനത്തീയതി")}
-          values={values}
+        {[
+          [
+            "is_root_ancestor",
+            "Designate as a root ancestor",
+            "മൂല പൂർവികനായി അടയാളപ്പെടുത്തുക",
+          ],
+          [
+            "hide_birth_date",
+            "Hide birth date from members",
+            "ജനനത്തീയതി അംഗങ്ങളിൽ നിന്ന് മറയ്ക്കുക",
+          ],
+          [
+            "privacy_reviewed",
+            "Unknown-age privacy review complete",
+            "പ്രായം വ്യക്തമല്ലാത്ത അംഗത്തിന്റെ സ്വകാര്യത പരിശോധിച്ചു",
+          ],
+        ].map(([key, en, m]) => (
+          <label className="family-check" key={key}>
+            <input
+              type="checkbox"
+              name={key}
+              defaultChecked={Boolean(values[key as keyof MemberRow])}
+            />
+            {t(en, m)}
+          </label>
+        ))}
+      </details>
+      <div className="form-actions">
+        <button className="primary" disabled={w.isPending}>
+          {person
+            ? t("Save changes", "മാറ്റങ്ങൾ സൂക്ഷിക്കുക")
+            : t("Add to the family", "കുടുംബത്തിൽ ചേർക്കുക")}
+        </button>
+        <Feedback
+          busy={w.isPending}
+          error={w.isError}
+          done={w.isSuccess && !photoFailed}
         />
-        {status !== "LIVING" && (
-          <DateField
-            name="death"
-            label={t("Death date", "മരണത്തീയതി")}
-            values={values}
-          />
-        )}
       </div>
-      {[
-        [
-          "is_root_ancestor",
-          "Designate as a root ancestor",
-          "മൂല പൂർവികനായി അടയാളപ്പെടുത്തുക",
-        ],
-        [
-          "hide_birth_date",
-          "Hide birth date from members",
-          "ജനനത്തീയതി അംഗങ്ങളിൽ നിന്ന് മറയ്ക്കുക",
-        ],
-        [
-          "privacy_reviewed",
-          "Unknown-age privacy review complete",
-          "പ്രായം വ്യക്തമല്ലാത്ത അംഗത്തിന്റെ സ്വകാര്യത പരിശോധിച്ചു",
-        ],
-      ].map(([key, en, m]) => (
-        <label className="family-check" key={key}>
-          <input
-            type="checkbox"
-            name={key}
-            defaultChecked={Boolean(values[key as keyof MemberRow])}
-          />
-          {t(en, m)}
-        </label>
-      ))}
-      <button disabled={w.isPending}>
-        {t("Save member", "അംഗത്തെ സൂക്ഷിക്കുക")}
-      </button>
-      <Feedback busy={w.isPending} error={w.isError} done={w.isSuccess} />
+      {photoFailed && savedId && (
+        <p role="alert">
+          {t(
+            "The member was saved, but the photo could not be uploaded. Choose it again and press save to retry, or ",
+            "അംഗത്തെ സൂക്ഷിച്ചു, പക്ഷേ ചിത്രം അപ്‌ലോഡ് ചെയ്യാനായില്ല. ചിത്രം വീണ്ടും തിരഞ്ഞെടുത്ത് സൂക്ഷിക്കുക, അല്ലെങ്കിൽ ",
+          )}
+          <a href={"/members/" + savedId}>
+            {t("open the profile.", "പ്രൊഫൈൽ തുറക്കുക.")}
+          </a>
+        </p>
+      )}
     </form>
   );
 }
@@ -724,12 +857,10 @@ export function MemberAssignments({ id }: { id: string }) {
               const f = new FormData(e.currentTarget);
               w.mutate(async () => {
                 await read(
-                  db
-                    .from("branch_members")
-                    .insert({
-                      branch_id: String(f.get("branch_id") || ""),
-                      member_id: id,
-                    }),
+                  db.from("branch_members").insert({
+                    branch_id: String(f.get("branch_id") || ""),
+                    member_id: id,
+                  }),
                 );
               });
             }}

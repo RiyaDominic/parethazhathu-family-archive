@@ -13,6 +13,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { layoutTree } from "./layout";
+import { Avatar } from "./Avatar";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -25,7 +26,14 @@ import {
   read,
   rpcPeople,
 } from "./data";
-import { lineage, makeGraph, nameOf, type Person, type Branch } from "./model";
+import {
+  dateLabel,
+  lineage,
+  makeGraph,
+  nameOf,
+  type Person,
+  type Branch,
+} from "./model";
 type Datum = {
   title: string;
   subtitle: string;
@@ -33,6 +41,9 @@ type Datum = {
   horizontal: boolean;
   muted: boolean;
   colors: string[];
+  faces: { photoId?: string | null; name: string }[];
+  years: string;
+  alt: string;
 };
 const Card = memo(({ data, selected }: NodeProps<Node<Datum>>) => (
   <div
@@ -49,8 +60,27 @@ const Card = memo(({ data, selected }: NodeProps<Node<Datum>>) => (
       position={data.horizontal ? Position.Left : Position.Top}
       isConnectable={false}
     />
-    <b>{data.title}</b>
-    {data.subtitle && <small>{data.subtitle}</small>}
+    {data.union ? (
+      <div className="tree-faces">
+        {data.faces.map((f, i) => (
+          <Avatar key={i} photoId={f.photoId} name={f.name} size={34} />
+        ))}
+        <span className="tree-union-names">{data.subtitle}</span>
+      </div>
+    ) : (
+      <div className="tree-body">
+        <Avatar
+          photoId={data.faces[0]?.photoId}
+          name={data.faces[0]?.name || data.title}
+          size={52}
+        />
+        <div className="tree-text">
+          <b>{data.title}</b>
+          {data.alt && <span className="tree-alt">{data.alt}</span>}
+          {data.years && <small>{data.years}</small>}
+        </div>
+      </div>
+    )}
     <Handle
       type="source"
       position={data.horizontal ? Position.Right : Position.Bottom}
@@ -218,8 +248,8 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
     let live = true;
     const children = model.nodes.map((n) => ({
       id: n.id,
-      width: n.union ? 165 : 200,
-      height: n.union ? 52 : 80,
+      width: n.union ? 190 : 248,
+      height: n.union ? 56 : 84,
     }));
     setLayoutFailed(false);
     if (outline || !children.length) return;
@@ -272,6 +302,26 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
             horizontal,
             union: n.union,
             colors: [b?.color || tags[0]?.color || "#b79a62"],
+            faces: n.people.map((q) => ({
+              photoId: q.profile_photo_id,
+              name: nameOf(q, ml),
+            })),
+            years: n.union
+              ? ""
+              : [
+                  dateLabel(p.birth_date, p.birth_date_precision, ml),
+                  p.status === "DECEASED"
+                    ? dateLabel(p.death_date, p.death_date_precision, ml) ||
+                      (ml ? "സ്മരണയിൽ" : "In memory")
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" – "),
+            alt: n.union
+              ? ""
+              : (ml
+                  ? [p.first_name, p.last_name].filter(Boolean).join(" ")
+                  : p.name_ml) || "",
             muted: !!bright && !n.people.some((v) => bright.has(v.id)),
             title: n.union
               ? ml
@@ -279,7 +329,9 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
                 : "Recorded union"
               : nameOf(p, ml),
             subtitle: n.union
-              ? n.people.map((q) => nameOf(q, ml)).join(" · ")
+              ? n.people
+                  .map((q) => (q.first_name || nameOf(q, ml)).split(" ")[0])
+                  .join(" & ")
               : [
                   p.status === "DECEASED" ? (ml ? "സ്മരണയിൽ" : "In memory") : "",
                   gen ? (ml ? "തലമുറ " : "Generation ") + roman(gen) : "",

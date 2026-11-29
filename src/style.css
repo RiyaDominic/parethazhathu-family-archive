@@ -423,3 +423,54 @@ em {
 .languages button {
   min-width: 44px;
 }
+
+/* ---------- Simpler, warmer shell ---------- */
+:root {
+  --ivory: #faf7f0;
+  --line: #e3dccb;
+}
+.shell-head {
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 8px #173d3510;
+}
+.shell-nav {
+  background: #fff;
+  gap: 0.25rem;
+  padding-block: 0.5rem;
+}
+.shell-nav a {
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 500;
+}
+.shell-nav a:hover {
+  background: #f1ecdd;
+}
+.shell-nav a.active {
+  background: var(--forest);
+  color: #fff;
+}
+button {
+  border-radius: 999px;
+}
+input,
+select,
+textarea {
+  border-radius: 10px;
+  border-color: #cfc6b2;
+}
+@media (min-width: 960px) {
+  /* Show the navigation directly on wide screens; keep the menu button on phones. */
+  .shell-nav {
+    display: flex;
+  }
+  .shell-tools > button[aria-controls="site-nav"] {
+    display: none;
+  }
+}

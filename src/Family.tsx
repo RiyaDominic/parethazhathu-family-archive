@@ -16,6 +16,7 @@ import {
   useWriter,
 } from "./family/forms";
 import { Media, Upload } from "./Content";
+import { Avatar } from "./family/Avatar";
 import "./family/style.css";
 const Tree = lazy(() => import("./family/Tree"));
 function useAdmin() {
@@ -192,6 +193,11 @@ function Directory({ admin }: { admin: boolean }) {
         <ul className="member-list">
           {q.data.slice(0, pageSize).map((p) => (
             <li key={p.id}>
+              <Avatar
+                photoId={p.profile_photo_id}
+                name={nameOf(p, ml)}
+                size={44}
+              />
               <div>
                 <strong>
                   {deleted ? (
@@ -366,9 +372,6 @@ function Profile({ id, admin }: { id: string; admin: boolean }) {
   if (!q.data) return <p>{t("This record is unavailable.", "രേഖ ലഭ്യമല്ല.")}</p>;
   const d = q.data,
     p = d.p,
-    photo =
-      d.photos.find((r) => r.id === p.profile_photo_id) ||
-      (p.profile_photo_id ? { id: p.profile_photo_id } : null),
     bio = ml
       ? p.biography_ml || p.biography_en
       : p.biography_en || p.biography_ml;
@@ -377,7 +380,12 @@ function Profile({ id, admin }: { id: string; admin: boolean }) {
       <article className="family-view member-profile">
         <Link to="/members">{t("Family members", "കുടുംബാംഗങ്ങൾ")}</Link>
         <header>
-          {photo && <Media table="member_photos" row={photo} small />}
+          <Avatar
+            photoId={p.profile_photo_id}
+            name={nameOf(p, ml)}
+            size={120}
+            className="profile-avatar"
+          />
           <h1>{nameOf(p, ml)}</h1>
         </header>
       </article>
@@ -406,7 +414,12 @@ function Profile({ id, admin }: { id: string; admin: boolean }) {
     >
       <Link to="/members">{t("Family members", "കുടുംബാംഗങ്ങൾ")}</Link>
       <header>
-        {photo && <Media table="member_photos" row={photo} small />}
+        <Avatar
+          photoId={p.profile_photo_id}
+          name={nameOf(p, ml)}
+          size={120}
+          className="profile-avatar"
+        />
         {p.status === "DECEASED" && (
           <p>{t("In loving memory", "സ്നേഹസ്മരണയിൽ")}</p>
         )}
