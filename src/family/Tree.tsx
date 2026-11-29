@@ -1,19 +1,15 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   Controls,
-  Handle,
   MiniMap,
-  Position,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  type Node,
-  type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { layoutTree } from "./layout";
-import { Avatar } from "./Avatar";
+import { FamilyBox, boxWidth, BOX_HEIGHT, type Member } from "./FamilyBox";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -29,65 +25,12 @@ import {
 import {
   dateLabel,
   lineage,
-  makeGraph,
+  makeFamilyUnits,
+  type Unit,
   nameOf,
   type Person,
   type Branch,
 } from "./model";
-type Datum = {
-  title: string;
-  subtitle: string;
-  union: boolean;
-  horizontal: boolean;
-  muted: boolean;
-  colors: string[];
-  faces: { photoId?: string | null; name: string }[];
-  years: string;
-  alt: string;
-};
-const Card = memo(({ data, selected }: NodeProps<Node<Datum>>) => (
-  <div
-    className={
-      "tree-person" +
-      (data.union ? " tree-union" : "") +
-      (data.muted ? " tree-dim" : "") +
-      (selected ? " tree-selected" : "")
-    }
-    style={{ borderLeftColor: data.colors[0] }}
-  >
-    <Handle
-      type="target"
-      position={data.horizontal ? Position.Left : Position.Top}
-      isConnectable={false}
-    />
-    {data.union ? (
-      <div className="tree-faces">
-        {data.faces.map((f, i) => (
-          <Avatar key={i} photoId={f.photoId} name={f.name} size={34} />
-        ))}
-        <span className="tree-union-names">{data.subtitle}</span>
-      </div>
-    ) : (
-      <div className="tree-body">
-        <Avatar
-          photoId={data.faces[0]?.photoId}
-          name={data.faces[0]?.name || data.title}
-          size={52}
-        />
-        <div className="tree-text">
-          <b>{data.title}</b>
-          {data.alt && <span className="tree-alt">{data.alt}</span>}
-          {data.years && <small>{data.years}</small>}
-        </div>
-      </div>
-    )}
-    <Handle
-      type="source"
-      position={data.horizontal ? Position.Right : Position.Bottom}
-      isConnectable={false}
-    />
-  </div>
-));
 function roman(n: number): string {
   let result = "";
   for (const [v, s] of [
@@ -112,7 +55,7 @@ function roman(n: number): string {
   }
   return result;
 }
-const nodeTypes = { person: Card };
+const nodeTypes = { person: FamilyBox };
 export default function Tree({ scope, id }: { scope: string; id: string }) {
   return (
     <ReactFlowProvider>
@@ -232,24 +175,30 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
   const selectedPerson = graph.data?.people.find((p) => p.id === selected);
   const model = useMemo(() => {
     const data = graph.data;
-    if (!data) return { nodes: [], edges: [] };
+    if (!data)
+      return {
+        nodes: [] as Unit[],
+        edges: [] as { id: string; source: string; target: string }[],
+        unitOf: new Map<string, string>(),
+      };
     const hidden = new Set<string>();
     for (const node of collapsed) {
       const ds = lineage(node, data.relations, "descendants");
       ds.delete(node);
       ds.forEach((i) => hidden.add(i));
     }
-    return makeGraph(
+    const built = makeFamilyUnits(
       data.people.filter((p) => !hidden.has(p.id)),
       data.relations,
     );
+    return { nodes: built.units, edges: built.edges, unitOf: built.unitOf };
   }, [graph.data, collapsed]);
   useEffect(() => {
     let live = true;
     const children = model.nodes.map((n) => ({
       id: n.id,
-      width: n.union ? 190 : 248,
-      height: n.union ? 56 : 84,
+      width: boxWidth(n.people.length),
+      height: BOX_HEIGHT,
     }));
     setLayoutFailed(false);
     if (outline || !children.length) return;
@@ -258,8 +207,10 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
       layoutOptions: {
         "elk.algorithm": "layered",
         "elk.direction": horizontal ? "RIGHT" : "DOWN",
-        "elk.spacing.nodeNode": "34",
-        "elk.layered.spacing.nodeNodeBetweenLayers": "42",
+        "elk.spacing.nodeNode": "40",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "64",
+        "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+        "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
       },
       children,
       edges: model.edges.map((e) => ({
@@ -282,71 +233,136 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
     };
   }, [model, horizontal, outline]);
   const layout = useMemo(() => {
+    const data = graph.data,
+      rels = data?.relations || [],
+      byId = new Map((data?.people || []).map((p) => [p.id, p]));
     const bright =
       selected && (highlight === "ancestors" || highlight === "descendants")
-        ? lineage(selected, graph.data?.relations || [], highlight)
+        ? lineage(selected, rels, highlight)
         : null;
     const b = branchQuery.data?.find((v) => v.id === id);
+    const some = (ids: (string | null)[]) =>
+      ids
+        .map((i) => (i ? byId.get(i) : undefined))
+        .filter((p): p is Person => !!p);
+    const names = (list: Person[]) =>
+      list.map((q) => nameOf(q, ml)).join(" & ");
+    const member = (p: Person, spouses: Person[]): Member => {
+      const parentRows = rels.filter(
+          (r) => r.relationship_type === "PARENT_CHILD" && r.child_id === p.id,
+        ),
+        childIds = rels
+          .filter(
+            (r) =>
+              r.relationship_type === "PARENT_CHILD" && r.parent_id === p.id,
+          )
+          .map((r) => r.child_id),
+        parents = some(parentRows.map((r) => r.parent_id)),
+        kids = some(childIds),
+        gen = generations.data?.get(p.id),
+        tags = data?.labels.get(p.id) || [],
+        male = p.gender === "MALE",
+        female = p.gender === "FEMALE";
+      const childRole = parentRows.length
+          ? male
+            ? t("Son", "മകൻ")
+            : female
+              ? t("Daughter", "മകൾ")
+              : t("Child", "കുട്ടി")
+          : "",
+        spouseRole = spouses.length
+          ? male
+            ? t("Husband", "ഭർത്താവ്")
+            : female
+              ? t("Wife", "ഭാര്യ")
+              : t("Spouse", "പങ്കാളി")
+          : "";
+      const born = dateLabel(p.birth_date, p.birth_date_precision, ml),
+        died = dateLabel(p.death_date, p.death_date_precision, ml);
+      const facts: [string, string][] = [];
+      const add = (label: string, value?: string | null) =>
+        value && facts.push([label, value]);
+      add(t("Baptismal name", "മാമ്മോദീസാപ്പേര്"), p.baptismal_name);
+      add(t("House name", "വീട്ടുപേര്"), p.house_name);
+      add(t("Parish", "ഇടവക"), p.parish);
+      add(
+        t("Occupation", "തൊഴിൽ"),
+        ml
+          ? p.occupation_ml || p.occupation_en
+          : p.occupation_en || p.occupation_ml,
+      );
+      add(t("Born", "ജനനം"), born);
+      add(t("Passed away", "മരണം"), died);
+      add(t("Parents", "മാതാപിതാക്കൾ"), names(parents));
+      add(t("Spouse", "പങ്കാളി"), names(spouses));
+      add(
+        t("Children", "മക്കൾ"),
+        childIds.length
+          ? (kids.length ? names(kids.slice(0, 4)) : "") +
+              (childIds.length > Math.min(kids.length, 4)
+                ? (kids.length ? " +" : "") +
+                  (childIds.length - Math.min(kids.length, 4))
+                : "")
+          : "",
+      );
+      add(t("Generation", "തലമുറ"), gen ? roman(gen) : "");
+      add(
+        t("Branch", "ശാഖ"),
+        tags
+          .map((x) =>
+            ml ? x.title_ml || x.title_en : x.title_en || x.title_ml,
+          )
+          .join(" / "),
+      );
+      return {
+        id: p.id,
+        name: nameOf(p, ml),
+        alt:
+          (ml
+            ? [p.first_name, p.last_name].filter(Boolean).join(" ")
+            : p.name_ml) || "",
+        years: [born, p.status === "DECEASED" ? died : ""]
+          .filter(Boolean)
+          .join(" – "),
+        role: [childRole, spouseRole].filter(Boolean).join(" · "),
+        photoId: p.profile_photo_id,
+        deceased: p.status === "DECEASED",
+        facts,
+      };
+    };
     return {
       nodes: model.nodes.map((n) => {
-        const p = n.people[0],
-          gen = generations.data?.get(p.id),
-          tags = graph.data?.labels.get(p.id) || [];
+        const tags = data?.labels.get(n.people[0].id) || [];
         return {
           id: n.id,
           type: "person",
           position: positions.get(n.id) || { x: 0, y: 0 },
-          selected: n.id === selected,
+          selected: n.people.some((q) => q.id === selected),
           ariaLabel: n.people.map((q) => nameOf(q, ml)).join(" + "),
           data: {
             horizontal,
-            union: n.union,
-            colors: [b?.color || tags[0]?.color || "#b79a62"],
-            faces: n.people.map((q) => ({
-              photoId: q.profile_photo_id,
-              name: nameOf(q, ml),
-            })),
-            years: n.union
-              ? ""
-              : [
-                  dateLabel(p.birth_date, p.birth_date_precision, ml),
-                  p.status === "DECEASED"
-                    ? dateLabel(p.death_date, p.death_date_precision, ml) ||
-                      (ml ? "സ്മരണയിൽ" : "In memory")
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" – "),
-            alt: n.union
-              ? ""
-              : (ml
-                  ? [p.first_name, p.last_name].filter(Boolean).join(" ")
-                  : p.name_ml) || "",
             muted: !!bright && !n.people.some((v) => bright.has(v.id)),
-            title: n.union
-              ? ml
-                ? "ദമ്പതികൾ"
-                : "Recorded union"
-              : nameOf(p, ml),
-            subtitle: n.union
-              ? n.people
-                  .map((q) => (q.first_name || nameOf(q, ml)).split(" ")[0])
-                  .join(" & ")
-              : [
-                  p.status === "DECEASED" ? (ml ? "സ്മരണയിൽ" : "In memory") : "",
-                  gen ? (ml ? "തലമുറ " : "Generation ") + roman(gen) : "",
-                  tags
-                    .map((t) =>
-                      ml ? t.title_ml || t.title_en : t.title_en || t.title_ml,
-                    )
-                    .join(" / "),
-                ]
-                  .filter(Boolean)
-                  .join(" · "),
+            color: b?.color || tags[0]?.color || "#b79a62",
+            selectedId: selected,
+            ml,
+            married: t("Married", "വിവാഹിതർ"),
+            profile: t("Open profile", "പ്രൊഫൈൽ തുറക്കുക"),
+            memory: t("In loving memory", "സ്നേഹസ്മരണയിൽ"),
+            onPick: setSelected,
+            members: n.people.map((p) =>
+              member(
+                p,
+                n.people.filter((q) => q.id !== p.id),
+              ),
+            ),
           },
         };
       }),
-      edges: model.edges.map((e) => ({ ...e, type: "smoothstep" })),
+      edges: model.edges.map((e) => ({
+        ...e,
+        type: "smoothstep",
+        style: { stroke: "#b9ad8a", strokeWidth: 1.8 },
+      })),
     };
   }, [
     model,
@@ -364,9 +380,9 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
     if (outline || !positions.size) return;
     const timer = setTimeout(() => {
       if (jump) {
-        const n = positions.get(jump);
+        const n = positions.get(model.unitOf.get(jump) ?? jump);
         if (n) {
-          void flow.setCenter(n.x + 100, n.y + 40, {
+          void flow.setCenter(n.x + 120, n.y + 46, {
             zoom: 1,
             duration: window.matchMedia("(prefers-reduced-motion: reduce)")
               .matches
@@ -379,7 +395,7 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
       void flow.fitView({ padding: 0.16 });
     }, 60);
     return () => clearTimeout(timer);
-  }, [positions, jump, outline, flow]);
+  }, [positions, jump, outline, flow, model]);
   const all = graph.data?.relations || [],
     hasChildren = all.some((r) => r.parent_id === selected);
   const branchName = (b: Branch) =>
@@ -472,24 +488,24 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
       ) : outline ? (
         <ul className="family-outline">
           {model.nodes
-            .filter((n) => !n.union)
-            .map((n) => (
-              <li key={n.id}>
+            .flatMap((n) => n.people)
+            .map((p) => (
+              <li key={p.id}>
                 <button
-                  aria-pressed={selected === n.id}
-                  onClick={() => setSelected(n.id)}
+                  aria-pressed={selected === p.id}
+                  onClick={() => setSelected(p.id)}
                 >
-                  {nameOf(n.people[0], ml)}
+                  {nameOf(p, ml)}
                 </button>
                 {all
-                  .filter((r) => r.child_id === n.id)
+                  .filter((r) => r.child_id === p.id)
                   .map((r) =>
-                    graph.data?.people.find((p) => p.id === r.parent_id),
+                    graph.data?.people.find((q) => q.id === r.parent_id),
                   )
-                  .filter((p): p is Person => !!p)
-                  .map((p) => (
-                    <span key={p.id}>
-                      {t("Parent", "രക്ഷിതാവ്")} · {nameOf(p, ml)}
+                  .filter((q): q is Person => !!q)
+                  .map((q) => (
+                    <span key={q.id}>
+                      {t("Parent", "രക്ഷിതാവ്")} · {nameOf(q, ml)}
                     </span>
                   ))}
               </li>
@@ -509,10 +525,13 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
             if (!nodeId) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!nodeId.startsWith("union-")) setSelected(nodeId);
+              if (e.target instanceof HTMLButtonElement) return;
+              const first = layout.nodes.find((n) => n.id === nodeId)?.data
+                .members[0];
+              if (first) setSelected(first.id);
               return;
             }
-            const order = layout.nodes.filter((n) => !n.data.union),
+            const order = layout.nodes,
               index = order.findIndex((n) => n.id === nodeId);
             if (
               index < 0 ||
@@ -528,7 +547,7 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
             if (!next) return;
             e.preventDefault();
             e.stopPropagation();
-            setSelected(next.id);
+            setSelected(next.data.members[0].id);
             const el = canvas.current?.querySelector<HTMLElement>(
               '[data-id="' + CSS.escape(next.id) + '"]',
             );
@@ -542,9 +561,6 @@ function TreeCanvas({ scope, id }: { scope: string; id: string }) {
             onlyRenderVisibleElements
             nodesConnectable={false}
             nodesDraggable={false}
-            onNodeClick={(_, n) => {
-              if (!n.data.union) setSelected(n.id);
-            }}
             fitView
           >
             <Background />

@@ -7,6 +7,15 @@ import { Link, useLocation } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { db } from "./db";
+import { Avatar } from "./family/Avatar";
+import {
+  BookOpen,
+  CalendarDays,
+  FileText,
+  Images,
+  Network,
+  Users,
+} from "lucide-react";
 import "./content.css";
 
 const TreePreview = lazy(() => import("./content/TreePreview"));
@@ -1168,7 +1177,8 @@ function Settings() {
   );
 }
 function Home() {
-  const t = useText(),
+  const { i18n } = useTranslation(),
+    t = useText(),
     q = useRows(["family-settings"], () =>
       rows(db.from("family_settings").select("*").limit(1)),
     ),
@@ -1186,8 +1196,12 @@ function Home() {
           <p>{t("content.welcomeToTheFamilyArchive")}</p>
           {q.data?.[0] && <p>{local(q.data[0], "motto", t)}</p>}
           <div className="archiveControls">
-            <Link to="/tree">{t("content.exploreFamilyTree")}</Link>
-            <Link to="/history">{t("content.discoverOurHistory")}</Link>
+            <Link className="heroButton" to="/tree">
+              {t("content.exploreFamilyTree")}
+            </Link>
+            <Link className="heroButton ghost" to="/history">
+              {t("content.discoverOurHistory")}
+            </Link>
           </div>
         </div>
         {q.data?.[0]?.hero_photo_id && (
@@ -1200,6 +1214,23 @@ function Home() {
           />
         )}
       </div>
+      <nav className="homeTiles" aria-label={i18n.t("common.menu")}>
+        {(
+          [
+            ["tree", "/tree", Network],
+            ["members", "/members", Users],
+            ["gallery", "/gallery", Images],
+            ["history", "/history", BookOpen],
+            ["calendar", "/calendar", CalendarDays],
+            ["documents", "/documents", FileText],
+          ] as const
+        ).map(([key, to, Icon]) => (
+          <Link key={key} to={to}>
+            <Icon size={26} aria-hidden="true" />
+            <span>{i18n.t("common." + key)}</span>
+          </Link>
+        ))}
+      </nav>
       {q.isPending && (
         <p role="status">{t("content.loadingArchiveSettings")}</p>
       )}
@@ -1216,18 +1247,28 @@ function Home() {
       <Section title={t("content.rootAncestors")}>
         <State query={roots}>
           {(list) => (
-            <ul>
-              {list.map((r) => (
-                <li key={String(r.id || r.member_id)}>
-                  <Link to={"/tree/person/" + (r.id || r.member_id)}>
-                    {t(field(r, "first_name"), field(r, "name_ml")) ||
-                      field(r, "first_name") ||
-                      field(r, "display_name") ||
-                      t("content.unnamedAncestor")}
+            <div className="rootCards">
+              {list.map((r) => {
+                const name =
+                  t(field(r, "first_name"), field(r, "name_ml")) ||
+                  field(r, "first_name") ||
+                  field(r, "display_name") ||
+                  t("content.unnamedAncestor");
+                return (
+                  <Link
+                    key={String(r.id || r.member_id)}
+                    to={"/tree/person/" + (r.id || r.member_id)}
+                  >
+                    <Avatar
+                      photoId={(r.profile_photo_id as string | null) || null}
+                      name={name}
+                      size={64}
+                    />
+                    <span>{name}</span>
                   </Link>
-                </li>
-              ))}
-            </ul>
+                );
+              })}
+            </div>
           )}
         </State>
       </Section>

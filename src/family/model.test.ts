@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  makeFamilyUnits,
   makeGraph,
   lineage,
   dateLabel,
@@ -132,5 +133,56 @@ describe("Genealogy exchange", () => {
     );
     expect(out.people[0].birth_date_precision).toBe("CIRCA");
     expect(out.relationships).toHaveLength(3);
+  });
+});
+
+describe("family boxes", () => {
+  const who = (id: string, gender: string, birth?: string): Person => ({
+    id,
+    first_name: id,
+    gender,
+    birth_date: birth ?? null,
+  });
+  const wed = (a: string, b: string) =>
+    ({
+      id: a + b,
+      relationship_type: "SPOUSE",
+      parent_id: null,
+      child_id: null,
+      spouse_a_id: a,
+      spouse_b_id: b,
+    }) as const;
+  const kid = (parent: string, k: string) =>
+    ({
+      id: parent + k,
+      relationship_type: "PARENT_CHILD",
+      parent_id: parent,
+      child_id: k,
+      spouse_a_id: null,
+      spouse_b_id: null,
+    }) as const;
+  it("puts a husband and wife in one box, husband first, with one edge per child", () => {
+    const { units, edges, unitOf } = makeFamilyUnits(
+      [
+        who("wife", "FEMALE", "1950-01-01"),
+        who("husband", "MALE", "1948-01-01"),
+        who("son", "MALE", "1975-01-01"),
+      ],
+      [wed("husband", "wife"), kid("husband", "son"), kid("wife", "son")],
+    );
+    expect(units).toHaveLength(2);
+    const couple = units.find((u) => u.people.length === 2)!;
+    expect(couple.people.map((p) => p.id)).toEqual(["husband", "wife"]);
+    expect(unitOf.get("wife")).toBe(unitOf.get("husband"));
+    expect(edges).toHaveLength(1);
+    expect(edges[0].target).toBe("son");
+  });
+  it("keeps a second spouse in the same box and ignores spouses that are not loaded", () => {
+    const { units } = makeFamilyUnits(
+      [who("a", "MALE"), who("b", "FEMALE"), who("c", "FEMALE")],
+      [wed("a", "b"), wed("a", "c"), wed("a", "missing")],
+    );
+    expect(units).toHaveLength(1);
+    expect(units[0].people).toHaveLength(3);
   });
 });

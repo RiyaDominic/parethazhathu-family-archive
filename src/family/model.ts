@@ -120,3 +120,85 @@ export function makeGraph(people: Person[], relationships: Relationship[]) {
   }
   return { nodes, edges };
 }
+
+export type Unit = { id: string; people: Person[] };
+/**
+ * Groups people into family boxes. Everyone joined by a spouse record sits in one box
+ * (husband first), so a couple is drawn once and their children hang from the box.
+ */
+export function makeFamilyUnits(
+  people: Person[],
+  relationships: Relationship[],
+) {
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const parent = new Map(people.map((p) => [p.id, p.id]));
+  const find = (x: string): string => {
+    let root = x;
+    while (parent.get(root) !== root) root = parent.get(root)!;
+    while (parent.get(x) !== root) {
+      const next = parent.get(x)!;
+      parent.set(x, root);
+      x = next;
+    }
+    return root;
+  };
+  const parentsOf = new Map<string, string[]>();
+  for (const r of relationships) {
+    if (
+      r.relationship_type === "SPOUSE" &&
+      r.spouse_a_id &&
+      r.spouse_b_id &&
+      byId.has(r.spouse_a_id) &&
+      byId.has(r.spouse_b_id)
+    )
+      parent.set(find(r.spouse_a_id), find(r.spouse_b_id));
+    else if (
+      r.parent_id &&
+      r.child_id &&
+      byId.has(r.parent_id) &&
+      byId.has(r.child_id)
+    ) {
+      const list = parentsOf.get(r.child_id) || [];
+      list.push(r.parent_id);
+      parentsOf.set(r.child_id, list);
+    }
+  }
+  const groups = new Map<string, Person[]>();
+  for (const p of people) {
+    const key = find(p.id);
+    groups.set(key, [...(groups.get(key) || []), p]);
+  }
+  const rank = (p: Person) =>
+    p.gender === "MALE" ? 0 : p.gender === "FEMALE" ? 1 : 2;
+  const born = (p: Person) => p.birth_date || "9999";
+  const units: Unit[] = [];
+  const unitOf = new Map<string, string>();
+  for (const group of groups.values()) {
+    group.sort((a, b) => rank(a) - rank(b) || born(a).localeCompare(born(b)));
+    const anchor = group.find((p) => parentsOf.has(p.id)) || group[0];
+    units.push({ id: anchor.id, people: group });
+    for (const p of group) unitOf.set(p.id, anchor.id);
+  }
+  // Elder branches first, so the layout keeps siblings in birth order.
+  units.sort(
+    (a, b) =>
+      Math.min(...a.people.map((p) => +born(p).slice(0, 4))) -
+        Math.min(...b.people.map((p) => +born(p).slice(0, 4))) || 0,
+  );
+  const edges = new Map<
+    string,
+    { id: string; source: string; target: string }
+  >();
+  for (const [child, recorded] of parentsOf)
+    for (const p of recorded) {
+      const source = unitOf.get(p)!,
+        target = unitOf.get(child)!;
+      if (source !== target)
+        edges.set(source + "/" + target, {
+          id: source + "/" + target,
+          source,
+          target,
+        });
+    }
+  return { units, edges: [...edges.values()], unitOf };
+}

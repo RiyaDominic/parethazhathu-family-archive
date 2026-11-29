@@ -508,3 +508,162 @@
     width: 220px;
   }
 }
+
+/* ---------- Family boxes: husband + wife together, children hang below ---------- */
+.family-box {
+  box-sizing: border-box;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #fffdf8, #fbf6e8);
+  border: 1px solid #e1d6b8;
+  border-top: 4px solid #b79a62;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px #173d3518;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.family-box:hover {
+  box-shadow: 0 8px 24px #173d3530;
+}
+.family-box.tree-selected {
+  outline: 3px solid #527561;
+  outline-offset: 2px;
+}
+.react-flow__node:has(.family-box:hover),
+.react-flow__node:has(.box-member:focus-visible) {
+  z-index: 50 !important;
+}
+.box-member {
+  width: 200px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.4rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  min-height: 0;
+}
+.box-member:hover,
+.box-member.is-selected {
+  background: #f1ead3;
+}
+.box-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.box-text b {
+  font-size: 0.92rem;
+  color: #173d35;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.box-text em {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #7a5b1d;
+}
+.box-text small {
+  font-size: 0.72rem;
+  color: #58635e;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.box-bond {
+  width: 52px;
+  align-self: stretch;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+  color: #b3534b;
+  border-left: 1px dashed #d8cba6;
+  border-right: 1px dashed #d8cba6;
+}
+.box-bond small {
+  font-size: 0.58rem;
+  color: #7a5b1d;
+  letter-spacing: 0.03em;
+}
+.hover-card {
+  position: fixed;
+  z-index: 2000;
+  background: #fff;
+  border: 1px solid #e1d6b8;
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 12px 40px #173d3540;
+  font-size: 0.92rem;
+  animation: hover-in 0.12s ease-out;
+}
+@keyframes hover-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.hover-head {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  margin-bottom: 0.7rem;
+}
+.hover-head > div {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.hover-head strong {
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", serif;
+  font-size: 1.15rem;
+  color: #173d35;
+  line-height: 1.25;
+}
+.hover-photo {
+  border-width: 3px;
+}
+.hover-alt {
+  color: #58635e;
+}
+.hover-role {
+  color: #7a5b1d;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.hover-chip {
+  justify-self: start;
+  background: #eee9dc;
+  color: #5b4518;
+  border-radius: 999px;
+  padding: 0 0.6rem;
+  font-size: 0.72rem;
+}
+.hover-card dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.9rem;
+  margin: 0 0 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #efe8d4;
+}
+.hover-card dt {
+  color: #58635e;
+}
+.hover-card dd {
+  margin: 0;
+  font-weight: 500;
+}
+.hover-link {
+  font-weight: 600;
+}
+.tree-canvas .react-flow__node {
+  overflow: visible;
+}
