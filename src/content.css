@@ -1,243 +1,132 @@
-.archiveContent {
-  max-width: 78rem;
-  margin: 0 auto;
-  padding: clamp(1.1rem, 4vw, 3.6rem);
-  color: #26332f;
-}
-.archiveContent h1,
-.archiveContent h2,
-.archiveContent h3 {
-  font-family:
-    "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
-  color: #173d35;
-  line-height: 1.3;
-}
-.archiveContent h1 {
-  font-size: clamp(2.35rem, 6vw, 5rem);
-}
-.archiveContent h2 {
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
-  margin: 0 0 1.4rem;
-}
-.archiveContent h3 {
-  font-size: 1.35rem;
-  margin: 0.6rem 0;
-}
-.archiveContent p {
-  line-height: 1.65;
-}
-.archiveSection {
-  margin-bottom: clamp(2rem, 5vw, 4rem);
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #dcd9cd;
-}
+
 .archiveWelcome {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 2rem;
-  background: #173d35;
   color: white;
   padding: clamp(1.5rem, 5vw, 4.5rem);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   margin-bottom: 2.8rem;
+  background:
+    radial-gradient(circle at 85% 15%, #b79a6240, transparent 45%),
+    radial-gradient(circle at 10% 100%, #3d7a6a55, transparent 50%),
+    linear-gradient(135deg, #1a3c34, #0f2c26);
+  box-shadow: 0 12px 36px #1a3c3430;
 }
+
+.archiveWelcome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#ffffff14 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+
+.archiveWelcome > * {
+  position: relative;
+  z-index: 1;
+}
+
 .archiveWelcome h1,
 .archiveWelcome a {
   color: #f8f6f0;
 }
+
 .archiveWelcome a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  text-decoration: underline;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  background: #d9bd7e;
+  color: #1a3c34;
+  transition: transform 0.15s;
 }
+
+.archiveWelcome .heroButton:hover {
+  transform: translateY(-2px);
+}
+
+.archiveWelcome .heroButton.ghost {
+  background: transparent;
+  color: #f8f6f0;
+  border: 1.5px solid #f8f6f099;
+}
+
 .archiveWelcome img {
   max-width: 40%;
-  border-radius: 0.6rem;
+  border-radius: 1rem;
+  border: 4px solid #ffffff30;
 }
-.archiveControls,
-.archiveGrid {
-  display: flex;
-  gap: 1rem;
-  align-items: end;
-  flex-wrap: wrap;
-  margin: 1rem 0;
-}
-.archiveGrid {
+
+.homeTiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  align-items: stretch;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 2.8rem;
 }
-.archiveGrid article,
-.archiveTimeline article {
-  padding: 1.2rem;
-  border: 1px solid #ddd9cb;
-  border-radius: 0.7rem;
-  background: #fff;
-}
-.archiveGrid img {
-  width: 100%;
-  max-height: 18rem;
-  object-fit: cover;
-}
-.archiveTile {
+
+.homeTiles a {
   display: grid;
-  width: 100%;
+  justify-items: center;
   gap: 0.5rem;
-  text-align: start;
-}
-.archiveType {
-  padding: 2rem;
-  background: #f6f4ed;
-  color: #20344c;
-  font-weight: 700;
-}
-.archiveContent label,
-.archiveForm {
-  display: grid;
-  gap: 0.45rem;
-}
-.archiveForm {
-  max-width: 35rem;
-  gap: 1rem;
-  padding: 1rem 0;
-}
-.archiveContent button,
-.archiveContent input,
-.archiveContent select,
-.archiveContent summary {
-  min-height: 44px;
-}
-.archiveContent button,
-.archiveContent summary {
-  cursor: pointer;
-}
-.archiveContent input,
-.archiveContent select,
-.archiveContent button {
-  padding: 0.55rem 0.85rem;
-  border: 1px solid #acae9f;
-  border-radius: 0.4rem;
-}
-.archiveContent details {
-  margin: 1rem 0;
-}
-.archiveContent summary {
-  color: #173d35;
+  padding: 1.1rem 0.5rem;
+  text-align: center;
+  text-decoration: none;
   font-weight: 600;
+  color: #1a3c34;
+  background: #fff;
+  border: 1px solid #e6dfcd;
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px #1a3c340a;
+  transition: transform 0.15s, box-shadow 0.15s;
 }
-.archiveContent a {
-  color: #27503d;
-  text-decoration: underline;
+
+.homeTiles a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #1a3c3420;
 }
-.archiveWelcome a {
-  color: white;
+
+.homeTiles svg {
+  color: #b79a62;
 }
-.archiveContent .archiveCheckbox {
+
+.rootCards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.rootCards a {
   display: flex;
   align-items: center;
   gap: 0.8rem;
+  padding: 0.8rem 1.3rem 0.8rem 0.8rem;
+  background: #fff;
+  border: 1px solid #e6dfcd;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  color: #1a3c34;
+  box-shadow: 0 2px 8px #1a3c340a;
 }
-.archiveCheckbox input {
-  min-height: auto;
+
+.rootCards a:hover {
+  border-color: #b79a62;
 }
-.archiveEmpty {
-  color: #515b55;
-}
-.archiveTimeline {
-  display: grid;
-  gap: 1rem;
-  border-left: 2px solid #b79a62;
-  padding-left: 1rem;
-}
-.archiveDialog {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  padding: 1rem;
-  border: 0;
-  border-radius: 0.7rem;
-  max-width: 90vw;
-  max-height: 90vh;
-}
-.archiveDialog::backdrop {
-  background: #13291ed6;
-}
-.archiveDialog img,
-.archiveDialog iframe {
-  display: block;
-  margin: 1rem auto;
-  max-width: 100%;
-  max-height: 60vh;
-}
-.archiveDialog iframe {
-  width: 75vw;
-  height: 65vh;
-}
-.archiveMonth {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-}
-.archiveMonth > div {
-  background: white;
-  border: 1px solid #e1dfd5;
-  padding: 0.5rem;
-  min-height: 5rem;
-  overflow-wrap: anywhere;
-}
-.archiveMonth a {
-  display: block;
-  font-size: 0.9rem;
-}
-.archiveList {
-  list-style: none;
-  padding: 0;
-}
-.archiveList li {
-  border-bottom: 1px solid #e1dfd5;
-  padding: 0.65rem 0;
-}
-@media (max-width: 600px) {
+
+@media (max-width: 720px) {
   .archiveWelcome {
-    display: grid;
+    flex-direction: column;
+    align-items: flex-start;
   }
+
   .archiveWelcome img {
     max-width: 100%;
   }
-  .archiveMonth > div {
-    padding: 0.22rem;
-    min-height: 3rem;
-  }
-  .archiveContent {
-    padding: 1rem;
-  }
-}
-.archiveEdit {
-  margin: 0.6rem 0;
-}
-.archiveForm textarea,
-.archiveForm .tiptap {
-  border: 1px solid #acae9f;
-  background: white;
-  border-radius: 0.4rem;
-  padding: 0.7rem;
-  min-height: 6rem;
-}
-.archiveForm .tiptap ul {
-  list-style: disc;
-  padding-left: 1.4rem;
-}
-.archivePreview {
-  height: 19rem;
-  border: 1px solid #dedace;
-  border-radius: 0.7rem;
-  background: white;
-  margin-bottom: 1rem;
-}
-.archivePreview .react-flow__node {
-  font-family: inherit;
-  background: #fff;
-  border: 1px solid #b79a62;
-  color: #173d35;
 }

@@ -5,7 +5,7 @@
   max-width: 90rem;
   margin: auto;
   padding: 2.5rem clamp(1rem, 4vw, 4rem);
-  color: #26332f;
+  color: #2a332f;
 }
 .admin-archive aside {
   align-self: start;
@@ -28,7 +28,7 @@
   border-radius: 0.4rem;
 }
 .admin-archive aside a[aria-current="page"] {
-  background: #173d35;
+  background: #1a3c34;
   color: white;
 }
 .admin-archive h1,
@@ -36,7 +36,7 @@
 .admin-dialog h2,
 .admin-archive h3 {
   font-family: "Playfair Display Variable", "Playfair Display", Georgia, serif;
-  color: #173d35;
+  color: #1a3c34;
 }
 .admin-panel {
   min-width: 0;
@@ -52,7 +52,7 @@
   background: #fff;
   border: 1px solid #a49e8e;
   border-radius: 0.4rem;
-  color: #173d35;
+  color: #1a3c34;
   cursor: pointer;
   font: inherit;
 }
@@ -63,9 +63,9 @@
 }
 .admin-archive .admin-primary,
 .admin-dialog .admin-primary {
-  background: #173d35;
+  background: #1a3c34;
   color: white;
-  border-color: #173d35;
+  border-color: #1a3c34;
 }
 .admin-archive label,
 .admin-dialog label {
@@ -85,7 +85,7 @@
   border: 1px solid #9f9e92;
   border-radius: 0.4rem;
   background: #fff;
-  color: #26332f;
+  color: #2a332f;
   font: inherit;
   padding: 0.5rem;
   box-sizing: border-box;
@@ -160,7 +160,7 @@
 .admin-metrics dd {
   font-size: 2rem;
   font-family: "Playfair Display Variable", Georgia, serif;
-  color: #173d35;
+  color: #1a3c34;
   margin: 0.25rem 0;
 }
 .admin-export {
@@ -177,7 +177,7 @@
   max-height: 90vh;
   overflow: auto;
   background: #f8f6f0;
-  color: #26332f;
+  color: #2a332f;
 }
 .admin-dialog::backdrop {
   background: #12291fc7;
