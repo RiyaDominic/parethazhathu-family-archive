@@ -16,6 +16,7 @@ import {
   Network,
   Users,
 } from "lucide-react";
+import "./family/style.css";
 import "./content.css";
 
 const TreePreview = lazy(() => import("./content/TreePreview"));

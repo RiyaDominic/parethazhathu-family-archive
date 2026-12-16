@@ -11,7 +11,23 @@ import {
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Menu, X } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  FileText,
+  GitBranch,
+  House,
+  Images,
+  Landmark,
+  LogOut,
+  Menu,
+  Network,
+  Settings,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
 import i18n from "./i18n";
 import Auth from "./Auth";
 import { configured, db } from "./db";
@@ -22,6 +38,20 @@ const ArchivePage = lazy(() => import("./ArchivePage"));
 const Family = lazy(() => import("./Family")),
   Content = lazy(() => import("./Content")),
   Admin = lazy(() => import("./Admin"));
+const navIcons = {
+  home: House,
+  tree: Network,
+  members: Users,
+  branches: GitBranch,
+  history: BookOpen,
+  gallery: Images,
+  documents: FileText,
+  house: Landmark,
+  calendar: CalendarDays,
+  notifications: Bell,
+  settings: Settings,
+  admin: ShieldCheck,
+} as const;
 const cache = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15000 } },
 });
@@ -235,11 +265,23 @@ function Portal() {
         className={"shell-nav " + (menu ? "opened" : "")}
         aria-label={t("common.menu")}
       >
-        {links.map((k) => (
-          <NavLink key={k} end={k === "home"} to={k === "home" ? "/" : "/" + k}>
-            {t("common." + k)}
-          </NavLink>
-        ))}
+        <Link to="/" className="side-brand">
+          <Flourish />
+          <span>{t("common.family")}</span>
+        </Link>
+        {links.map((k) => {
+          const Icon = navIcons[k as keyof typeof navIcons];
+          return (
+            <NavLink
+              key={k}
+              end={k === "home"}
+              to={k === "home" ? "/" : "/" + k}
+            >
+              <Icon aria-hidden="true" />
+              {t("common." + k)}
+            </NavLink>
+          );
+        })}
         <button
           onClick={async () => {
             const result = await db.auth.signOut();
@@ -250,6 +292,7 @@ function Portal() {
             }
           }}
         >
+          <LogOut aria-hidden="true" />
           {t("common.logout")}
         </button>
       </nav>

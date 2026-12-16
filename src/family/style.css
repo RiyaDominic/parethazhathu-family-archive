@@ -667,3 +667,283 @@
 .tree-canvas .react-flow__node {
   overflow: visible;
 }
+
+/* =========================================================
+   Modern refresh: members, profile, tree
+   ========================================================= */
+.family-view {
+  animation: rise 0.5s var(--ease) both;
+}
+
+.family-view h1 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 0.2em 0 0.5em;
+}
+
+.family-toolbar {
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.family-view input:not([type="checkbox"]),
+.family-view select,
+.family-view textarea {
+  border-color: #d9d0bb;
+}
+
+.family-view input:focus,
+.family-view select:focus,
+.family-view textarea:focus {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 4px rgba(184, 151, 90, 0.25);
+}
+
+.family-view button,
+.family-tags a,
+.family-actions a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.family-view button:hover:not(:disabled),
+.family-tags a:hover,
+.family-actions a:hover {
+  background: var(--cream);
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+}
+
+/* Member list as cards */
+.member-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+
+.member-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  padding: 1rem 1.15rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s, border-color 0.25s;
+}
+
+.member-list li:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: #dccfae;
+}
+
+.member-list li .avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  border-color: var(--gold-soft);
+}
+
+.member-list li > div {
+  min-width: 0;
+}
+
+.member-list li > span:not(.avatar),
+.member-list li > button {
+  grid-column: 2;
+  justify-self: start;
+  padding: 0.1rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold-text);
+  background: var(--gold-soft);
+  border-radius: 999px;
+}
+
+.member-list li > button {
+  min-height: 34px;
+  box-shadow: none;
+}
+
+.member-list a {
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--forest);
+}
+
+.member-list a:hover {
+  color: var(--gold-text);
+}
+
+.family-view .family-empty {
+  text-align: center;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px dashed #d8ceb4;
+  border-radius: var(--radius);
+}
+
+/* Tree canvas */
+.tree-canvas {
+  background:
+    radial-gradient(circle at 50% 0%, #fffdf6, #f4efe0);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tree-canvas .react-flow__controls {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.tree-canvas .react-flow__controls button {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tree-canvas .react-flow__minimap {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.family-box {
+  border-radius: 18px;
+}
+
+.family-box:hover {
+  transform: translateY(-2px);
+}
+
+/* Member profile */
+.member-profile header {
+  position: relative;
+  margin: 1rem 0 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(217, 189, 126, 0.3), transparent 45%),
+    linear-gradient(135deg, #1b4a3f, #0e2822);
+  border-radius: 28px;
+  box-shadow: 0 24px 50px -18px rgba(14, 40, 34, 0.5);
+  color: #d7e3dd;
+}
+
+.member-profile header h1 {
+  margin: 0.2em 0;
+  color: #fbf8f1;
+}
+
+.member-profile header p {
+  margin: 0;
+  color: var(--gold-bright);
+}
+
+.member-profile header .profile-avatar {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.member-profile.memorial header {
+  background: linear-gradient(135deg, #3c4440, #1f2523);
+  border-bottom: 0;
+}
+
+.member-profile > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.member-profile > a::before {
+  content: "← ";
+  margin-right: 0.35rem;
+}
+
+.family-facts {
+  padding: 1.25rem 1.4rem;
+  margin: 0 0 1.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.family-facts dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.family-facts dd {
+  font-weight: 500;
+}
+
+.member-profile section {
+  padding: 0.75rem 0;
+}
+
+.member-profile section ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-profile section li a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.member-profile section li a:hover {
+  border-color: var(--gold);
+}
+
+.family-photos img {
+  object-fit: cover;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+}
+
+.form-card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 640px) {
+  .member-profile header .profile-avatar {
+    float: none;
+    margin: 0 0 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-view {
+    animation: none;
+  }
+}

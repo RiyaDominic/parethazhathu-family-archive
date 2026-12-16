@@ -1,101 +1,295 @@
+/* =========================================================
+   Archive pages: home, gallery, documents, history,
+   branches, house, calendar, notifications, settings
+   ========================================================= */
 
+.archiveContent {
+  display: grid;
+  gap: 1.25rem;
+  animation: rise 0.5s var(--ease) both;
+}
+
+.archiveContent > * {
+  min-width: 0;
+}
+
+/* ---------- Section headings ---------- */
+.archiveSection {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  margin-top: clamp(1rem, 3vw, 2rem);
+}
+
+.archiveContent > .archiveSection:first-child {
+  margin-top: 0;
+}
+
+.archiveContent > .archiveWelcome {
+  margin-bottom: 0.5rem;
+}
+
+.archiveContent h2 {
+  position: relative;
+  margin: 0;
+  padding-bottom: 0.75rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 600;
+}
+
+.archiveContent h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3rem;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+}
+
+.archiveContent h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.archiveContent h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  color: var(--forest);
+}
+
+.archiveContent p {
+  margin: 0;
+}
+
+.archiveContent > section > a,
+.archiveSection > a {
+  justify-self: start;
+}
+
+/* text links that act as "view all" calls to action */
+.archiveSection > a:not([class]),
+.archiveContent > section > a:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--forest);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s, border-color 0.2s;
+}
+
+.archiveSection > a:not([class])::after {
+  content: "→";
+  transition: transform 0.2s var(--ease);
+}
+
+.archiveSection > a:not([class]):hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+
+.archiveSection > a:not([class]):hover::after {
+  transform: translateX(3px);
+}
+
+/* ---------- Hero ---------- */
 .archiveWelcome {
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 2rem;
+  justify-content: space-between;
+  gap: 2.5rem;
   color: white;
-  padding: clamp(1.5rem, 5vw, 4.5rem);
-  border-radius: 1.25rem;
-  margin-bottom: 2.8rem;
+  padding: clamp(1.75rem, 5.5vw, 5rem);
+  border-radius: 32px;
   background:
-    radial-gradient(circle at 85% 15%, #b79a6240, transparent 45%),
-    radial-gradient(circle at 10% 100%, #3d7a6a55, transparent 50%),
-    linear-gradient(135deg, #1a3c34, #0f2c26);
-  box-shadow: 0 12px 36px #1a3c3430;
+    radial-gradient(circle at 88% 8%, rgba(217, 189, 126, 0.32), transparent 42%),
+    radial-gradient(circle at 5% 105%, rgba(61, 122, 106, 0.55), transparent 50%),
+    linear-gradient(135deg, #1b4a3f, #0e2822);
+  box-shadow: 0 30px 60px -20px rgba(14, 40, 34, 0.5);
+  isolation: isolate;
+}
+
+.archiveWelcome::before {
+  content: "";
+  position: absolute;
+  right: -4rem;
+  bottom: -5rem;
+  width: clamp(14rem, 34vw, 26rem);
+  aspect-ratio: 64 / 56;
+  background: currentColor;
+  color: rgba(217, 189, 126, 0.12);
+  -webkit-mask: var(--leaf) center / contain no-repeat;
+  mask: var(--leaf) center / contain no-repeat;
+  --leaf: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'><path d='M32 3Q44 13 32 24Q20 13 32 3M11 23Q25 19 30 36Q17 36 11 23M53 23Q39 19 34 36Q47 36 53 23M4 36Q18 31 30 43Q15 47 4 36M60 36Q46 31 34 43Q49 47 60 36M32 25Q40 35 32 46Q24 35 32 25'/></svg>");
+  z-index: -1;
+  pointer-events: none;
 }
 
 .archiveWelcome::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(#ffffff14 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(120deg, #000, transparent 70%);
+  -webkit-mask-image: linear-gradient(120deg, #000, transparent 70%);
   pointer-events: none;
+  z-index: -1;
 }
 
-.archiveWelcome > * {
-  position: relative;
-  z-index: 1;
+.archiveWelcome > div:first-child {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  max-width: 38rem;
 }
 
-.archiveWelcome h1,
-.archiveWelcome a {
-  color: #f8f6f0;
+.archiveWelcome h1 {
+  margin: 0;
+  color: #fbf8f1;
+  font-size: clamp(2.2rem, 5.6vw, 4rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.archiveWelcome p {
+  margin: 0;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  color: #d7e3dd;
+}
+
+.archiveWelcome p + p {
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  font-style: italic;
+  color: var(--gold-bright);
+}
+
+.archiveWelcome .archiveControls {
+  margin-top: 0.75rem;
+  gap: 0.75rem;
 }
 
 .archiveWelcome a {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 1.5rem;
+  min-height: 50px;
+  padding: 0 1.6rem;
   border-radius: 999px;
   text-decoration: none;
   font-weight: 600;
-  background: #d9bd7e;
-  color: #1a3c34;
-  transition: transform 0.15s;
+  background: linear-gradient(180deg, #e6cd90, var(--gold-bright));
+  color: var(--forest-deep);
+  box-shadow: 0 10px 24px -8px rgba(217, 189, 126, 0.6);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s;
 }
 
 .archiveWelcome .heroButton:hover {
   transform: translateY(-2px);
+  box-shadow: 0 16px 30px -8px rgba(217, 189, 126, 0.7);
 }
 
 .archiveWelcome .heroButton.ghost {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.06);
   color: #f8f6f0;
-  border: 1.5px solid #f8f6f099;
+  border: 1.5px solid rgba(248, 246, 240, 0.4);
+  box-shadow: none;
+  backdrop-filter: blur(6px);
+}
+
+.archiveWelcome .heroButton.ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(248, 246, 240, 0.7);
 }
 
 .archiveWelcome img {
-  max-width: 40%;
-  border-radius: 1rem;
-  border: 4px solid #ffffff30;
+  display: block;
+  max-width: min(40%, 22rem);
+  border-radius: 22px;
+  border: 5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.5);
+  transform: rotate(2deg);
 }
 
+/* ---------- Quick tiles ---------- */
 .homeTiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 0.9rem;
-  margin-bottom: 2.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 1rem;
 }
 
 .homeTiles a {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 0.5rem;
-  padding: 1.1rem 0.5rem;
+  gap: 0.75rem;
+  padding: 1.4rem 0.75rem 1.2rem;
   text-align: center;
   text-decoration: none;
   font-weight: 600;
-  color: #1a3c34;
+  color: var(--forest);
   background: #fff;
-  border: 1px solid #e6dfcd;
-  border-radius: 1rem;
-  box-shadow: 0 2px 8px #1a3c340a;
-  transition: transform 0.15s, box-shadow 0.15s;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+    border-color 0.25s, color 0.25s;
+}
+
+.homeTiles a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--forest-soft), var(--forest-deep));
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+}
+
+.homeTiles a > * {
+  position: relative;
 }
 
 .homeTiles a:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px #1a3c3420;
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--forest);
+  color: #fff;
+}
+
+.homeTiles a:hover::before {
+  opacity: 1;
 }
 
 .homeTiles svg {
-  color: #b79a62;
+  box-sizing: content-box;
+  padding: 0.75rem;
+  color: var(--gold-text);
+  background: var(--gold-soft);
+  border-radius: 16px;
+  transition: background 0.25s, color 0.25s, transform 0.25s var(--ease);
 }
 
+.homeTiles a:hover svg {
+  color: var(--gold-bright);
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.08) rotate(-4deg);
+}
+
+/* ---------- Root ancestors ---------- */
 .rootCards {
   display: flex;
   flex-wrap: wrap;
@@ -105,28 +299,680 @@
 .rootCards a {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.8rem 1.3rem 0.8rem 0.8rem;
+  gap: 1rem;
+  padding: 0.7rem 1.6rem 0.7rem 0.7rem;
   background: #fff;
-  border: 1px solid #e6dfcd;
+  border: 1px solid var(--line);
   border-radius: 999px;
   text-decoration: none;
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  font-size: 1.15rem;
   font-weight: 600;
-  color: #1a3c34;
-  box-shadow: 0 2px 8px #1a3c340a;
+  color: var(--forest);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s, border-color 0.2s;
 }
 
 .rootCards a:hover {
-  border-color: #b79a62;
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
 }
 
+.rootCards .avatar {
+  border-color: var(--gold-soft);
+}
+
+/* ---------- Tree preview ---------- */
+.archivePreview {
+  position: relative;
+  height: clamp(16rem, 38vh, 24rem);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, #fffdf6, #f6f1e3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.archivePreview .react-flow__attribution {
+  display: none;
+}
+
+/* ---------- Controls & pager ---------- */
+.archiveControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.archiveControls > strong {
+  min-width: 10rem;
+  text-align: center;
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.archiveControls label {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.archiveControls input,
+.archiveControls select {
+  min-width: min(100%, 15rem);
+  font-weight: 400;
+  color: var(--text);
+}
+
+.archiveControls:has(label) {
+  padding: 1rem 1.15rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Generic grid (gallery, documents, branches, houses) ---------- */
+.archiveGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: 1.25rem;
+}
+
+.archiveGrid > article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+    border-color 0.25s;
+}
+
+.archiveGrid > article:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: #dccfae;
+}
+
+/* branch / house cards get a gold edge */
+.archiveGrid > article:not(:has(.archiveTile)) {
+  border-top: 4px solid var(--gold);
+}
+
+.archiveGrid > article p {
+  color: var(--muted);
+}
+
+.archiveGrid > article > a {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--forest);
+}
+
+.archiveGrid > article > a::after {
+  content: " →";
+}
+
+.archiveGrid > article > a:hover {
+  color: var(--gold-text);
+}
+
+/* photo / document tiles */
+.archiveGrid > article:has(.archiveTile) {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.archiveTile {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.archiveTile:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+}
+
+.archiveTile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--cream);
+  transition: transform 0.6s var(--ease);
+}
+
+.archiveGrid > article:hover .archiveTile img {
+  transform: scale(1.06);
+}
+
+.archiveTile > span:not(.archiveType) {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  color: var(--muted);
+  background: linear-gradient(110deg, var(--cream) 30%, #faf7ee 50%, var(--cream) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.archiveTile > strong {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2.5rem 1rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #fff;
+  background: linear-gradient(0deg, rgba(10, 30, 25, 0.82), transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.archiveType {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+  background:
+    radial-gradient(circle at 80% 10%, rgba(217, 189, 126, 0.3), transparent 50%),
+    linear-gradient(145deg, var(--forest-soft), var(--forest-deep));
+}
+
+.archiveGrid > article:has(.archiveTile) > .archiveEdit,
+.archiveGrid > article:has(.archiveTile) > button:not(.archiveTile) {
+  margin: 0.6rem 1rem 1rem;
+  align-self: flex-start;
+}
+
+/* ---------- Timeline (history & events) ---------- */
+.archiveTimeline {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  padding-left: clamp(1.4rem, 4vw, 2.5rem);
+}
+
+.archiveTimeline::before {
+  content: "";
+  position: absolute;
+  left: 0.45rem;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold), var(--gold-soft) 85%, transparent);
+}
+
+.archiveTimeline > article {
+  position: relative;
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+  padding: 1.4rem 1.6rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.archiveTimeline > article:hover {
+  box-shadow: var(--shadow);
+  transform: translateX(3px);
+}
+
+.archiveTimeline > article::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * clamp(1.4rem, 4vw, 2.5rem) + 0.1rem);
+  top: 1.7rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 3px solid var(--ivory);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.archiveTimeline time {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  background: var(--gold-soft);
+  border-radius: 999px;
+}
+
+.archiveTimeline article > div:not(.archiveEdit) {
+  max-width: 68ch;
+  line-height: 1.75;
+}
+
+.archiveTimeline article > div:not(.archiveEdit) > * {
+  margin: 0 0 0.8em;
+}
+
+.archiveTimeline blockquote {
+  margin-inline: 0;
+  padding: 0.4rem 0 0.4rem 1.1rem;
+  border-left: 3px solid var(--gold);
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--forest);
+}
+
+.archiveTimeline img {
+  max-width: 100%;
+  border-radius: 14px;
+}
+
+.archiveTimeline small {
+  color: var(--muted);
+}
+
+.archiveTimeline article > a {
+  font-weight: 600;
+}
+
+/* ---------- Calendar ---------- */
+.archiveMonth {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.archiveMonth > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 5.5rem;
+  min-width: 0;
+  padding: 0.45rem;
+  background: var(--ivory);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.archiveMonth > div:hover {
+  border-color: var(--gold-soft);
+  background: #fff;
+}
+
+.archiveMonth > div:has(a) {
+  background: linear-gradient(180deg, #fffaf0, var(--ivory));
+  border-color: var(--gold-soft);
+}
+
+.archiveMonth time {
+  align-self: flex-start;
+  min-width: 1.6rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.archiveMonth a {
+  display: block;
+  overflow: hidden;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--forest-soft);
+  border-radius: 6px;
+}
+
+.archiveMonth a:hover {
+  background: var(--forest);
+}
+
+.archiveList {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archiveList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 1.1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s;
+}
+
+.archiveList li:hover {
+  transform: translateX(3px);
+  box-shadow: var(--shadow);
+}
+
+.archiveList time {
+  min-width: 7rem;
+  font-weight: 700;
+  color: var(--gold-text);
+}
+
+.archiveList a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.archiveList a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Empty & status states ---------- */
+.archiveEmpty {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px dashed #d8ceb4;
+  border-radius: var(--radius);
+}
+
+.archiveContent [role="status"] {
+  color: var(--muted);
+}
+
+.archiveContent [role="alert"] {
+  padding: 0.85rem 1.1rem;
+  color: var(--danger);
+  background: #fff;
+  border: 1px solid #ecc7c3;
+  border-left: 4px solid var(--danger);
+  border-radius: 12px;
+}
+
+/* ---------- Admin edit controls & forms ---------- */
+.archiveEdit {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.archiveEdit > button,
+.archiveGrid article > button:not(.archiveTile),
+.archiveTimeline article > .archiveEdit > button {
+  min-height: 36px;
+  padding: 0.25rem 0.95rem;
+  font-size: 0.85rem;
+  color: var(--forest);
+  background: var(--cream);
+  box-shadow: none;
+}
+
+.archiveForm {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.archiveForm label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.archiveForm input:not([type="checkbox"]),
+.archiveForm select,
+.archiveForm textarea {
+  width: 100%;
+  font-weight: 400;
+}
+
+.archiveForm textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.archiveForm button:not(.primary) {
+  justify-self: start;
+}
+
+.archiveForm button[type="submit"],
+.archiveForm button:not([type]):last-child {
+  justify-self: start;
+}
+
+.archiveCheckbox {
+  display: flex !important;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  font-weight: 500 !important;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.archiveCheckbox:hover {
+  border-color: var(--gold);
+  background: #fff;
+}
+
+.archiveCheckbox input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  accent-color: var(--forest);
+}
+
+/* ---------- Photo / document viewer ---------- */
+.archiveDialog {
+  width: min(94vw, 64rem);
+  max-height: 94vh;
+  margin: auto;
+  padding: 1.25rem;
+  color: var(--text);
+  background: var(--ivory);
+  border: 0;
+  border-radius: 28px;
+  box-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.6);
+  overflow: auto;
+}
+
+.archiveDialog[open] {
+  animation: pop 0.25s var(--ease) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.archiveDialog::backdrop {
+  background: rgba(10, 28, 23, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.archiveDialog > button:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  float: right;
+  margin: 0 0 0.5rem 0.75rem;
+}
+
+.archiveDialog img {
+  display: block;
+  clear: both;
+  max-width: 100%;
+  max-height: 72vh;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.archiveDialog iframe {
+  display: block;
+  width: 100%;
+  min-height: 60vh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.archiveDialog > p {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-family: "Playfair Display Variable", "Noto Sans Malayalam", Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--forest);
+}
+
+.archiveDialog > div {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* ---------- Details / summaries (addresses, files) ---------- */
+.archiveContent details {
+  padding: 0.35rem 0.25rem;
+}
+
+.archiveContent summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.archiveContent details > ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* ---------- Responsive ---------- */
 @media (max-width: 720px) {
   .archiveWelcome {
     flex-direction: column;
     align-items: flex-start;
+    border-radius: 24px;
   }
 
   .archiveWelcome img {
     max-width: 100%;
+    transform: none;
+  }
+
+  .homeTiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .archiveGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .archiveGrid > article:not(:has(.archiveTile)) {
+    grid-column: 1 / -1;
+  }
+
+  .archiveMonth {
+    gap: 0.2rem;
+    padding: 0.4rem;
+  }
+
+  .archiveMonth > div {
+    min-height: 4rem;
+    padding: 0.25rem;
+  }
+
+  .archiveMonth a {
+    font-size: 0.62rem;
+    padding: 0.1rem 0.25rem;
+  }
+
+  .archiveControls > strong {
+    order: -1;
+    width: 100%;
+  }
+
+  .archiveControls input,
+  .archiveControls select {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archiveContent,
+  .archiveDialog[open] {
+    animation: none;
+  }
+
+  .archiveTile > span:not(.archiveType) {
+    animation: none;
   }
 }
